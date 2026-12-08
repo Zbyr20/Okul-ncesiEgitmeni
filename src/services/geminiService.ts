@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { containsForbiddenWord } from "./contentFilter";
 
 let genAI: GoogleGenAI | null = null;
 
@@ -42,12 +43,7 @@ Kullanıcı "${character}" karakterine dokundu.`;
       throw new Error("Boş yanıt alındı.");
     }
 
-    const forbiddenWords = ["siyaset", "korku", "ölüm", "şiddet", "kötü"];
-    const hasForbiddenWord = forbiddenWords.some((word) =>
-      text.toLowerCase().includes(word)
-    );
-
-    if (hasForbiddenWord) {
+    if (containsForbiddenWord(text)) {
       return "Harika bir gün! Haydi başka bir harf seçelim ve yeni bir oyun oynayalım.";
     }
 
