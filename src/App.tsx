@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, Volume2, RotateCcw, Star, Heart, Sun, Cloud, Music, ShieldCheck, Info, X } from 'lucide-react';
 import { getCharacterStory } from './services/geminiService';
+import { createLatestRequest } from './latestRequest';
 
 const LETTERS = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".split("");
 const NUMBERS = "0123456789".split("");
@@ -19,17 +20,21 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showLegal, setShowLegal] = useState<'privacy' | 'terms' | null>(null);
+  const requests = useRef(createLatestRequest()).current;
 
   const handleCharClick = async (char: string) => {
     if (loading) return;
     setSelectedChar(char);
     setLoading(true);
     setStory(null);
-    
+
+    const requestId = requests.begin();
     const result = await getCharacterStory(char);
+    // Bu arada "Geri Dön"e basıldıysa ya da başka karakter seçildiyse eski cevabı at.
+    if (!requests.isLatest(requestId)) return;
     setStory(result);
     setLoading(false);
-    
+
     speak(result);
   };
 
@@ -47,7 +52,8 @@ export default function App() {
   };
 
   const reset = () => {
-    window.speechSynthesis.cancel();
+    requests.cancel();
+    window.speechSynthesis?.cancel();
     setSelectedChar(null);
     setStory(null);
     setLoading(false);
