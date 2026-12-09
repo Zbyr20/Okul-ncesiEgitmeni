@@ -25,3 +25,16 @@ Merhaba! Bu uygulama, 3-6 yaş arası miniklerimizin dünyayı keşfederken en y
 3. Hikayeyi dinleyin ve sonundaki eğlenceli görevi birlikte yapın!
 
 Miniklerimizin öğrenme yolculuğunda bir nebze olsun ışık tutabiliyorsak ne mutlu bize! İyi eğlenceler! 🎈
+
+## 🛠️ Geliştiriciler İçin
+
+```bash
+npm install
+cp .env.example .env      # Windows: copy .env.example .env  → GEMINI_API_KEY'i yaz
+npm run dev               # http://localhost:3000 (API + arayüz tek portta)
+npm test                  # birim + API testleri
+npm run build && npm start   # üretim modu (dist/ + API)
+```
+
+**API anahtarı güvenliği:** `GEMINI_API_KEY` sadece Node.js sunucusunda (`server.ts`) okunur. Tarayıcı Gemini'ye değil, `POST /api/story` uç noktasına istek atar; sunucu yalnızca ekrandaki harf/sayıları kabul eder, dakikada IP başına 20 istekle sınırlar ve içerik filtresini uygular. Derleme sonrası `npm run check:bundle` komutu `dist/` içinde anahtar kalmadığını doğrular. `vite.config.ts` içine `define` ile sır eklemeyin.
+
